@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocumentDB Community Radar</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow">DOCUMENTDB OSS / COMMUNITY INTELLIGENCE</p>
+        <h1>Community Radar</h1>
+        <p>Find conversations worth joining. Follow the ones you start.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="demo" type="button" disabled>Try demo</button>
+        <button id="sync" class="primary" type="button" disabled>Refresh sources</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" class="status" role="status">Loading source status…</p>
+    <div class="status"><span id="storage-status" role="status"></span> <button id="storage-retry" type="button" hidden>Retry save</button> <button id="reload" type="button" hidden>Reload dashboard</button></div>
+    <div id="dashboard" inert>
+    <div id="totals" class="cards"></div>
+    <nav aria-label="Dashboard views">
+      <button type="button" data-view="queue" aria-pressed="true">Engagement queue</button>
+      <button type="button" data-view="posts" aria-pressed="false">My posts &amp; impact</button>
+      <button type="button" data-view="settings" aria-pressed="false">Topics &amp; sources</button>
+    </nav>
+    <section id="queue">
+      <h2>Conversations</h2>
+      <div class="filters">
+        <label>Search results <input id="filter" type="search" placeholder="Filter by keyword"></label>
+        <label>Source <select id="source"><option value="">All sources</option><option value="hn">Hacker News</option><option value="reddit">Reddit</option><option value="linkedin">LinkedIn</option><option value="news">Google News</option><option value="manual">Other sites</option></select></label>
+        <label>Matched within <select id="age"><option value="">Any time</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
+        <label>Status <select id="triage"><option>New</option><option>Saved</option><option>Replied</option><option>Dismissed</option><option value="">All statuses</option></select></label>
+        <label>Sort by <select id="sort"><option value="match">Relevance</option><option value="date">Newest match</option></select></label>
+      </div>
+      <details>
+        <summary>Add a conversation by URL</summary>
+        <form id="add-thread" class="filters">
+          <label>Thread URL <input name="url" type="url" required placeholder="https://…"></label>
+          <label>Title <input name="title" maxlength="160" required></label>
+          <button type="submit">Add to queue</button>
+        </form>
+      </details>
+      <div id="threads"></div>
+    </section>
+    <section id="posts" hidden>
+      <h2>My posts &amp; impact</h2>
+      <p class="muted">Track posts or replies by permalink. Counts show observed engagement, not impressions or reach.</p>
+      <p id="linked-thread" class="muted" hidden></p>
+      <form id="add-post" class="filters panel">
+        <label>Post or reply URL <input name="url" type="url" required placeholder="https://…"></label>
+        <label>Title or note <input name="title" maxlength="160" placeholder="Optional"></label>
+        <button class="primary" type="submit">Track link</button>
+      </form>
+      <div id="tracked"></div>
+    </section>
+    <section id="settings" hidden>
+      <h2>Topics &amp; sources</h2>
+      <form id="settings-form" class="panel">
+        <label>Saved searches <span class="muted">(one phrase per line, up to five)</span>
+          <textarea name="terms" rows="5" required></textarea>
+        </label>
+        <label>Exclude phrases <span class="muted">(one per line; applies on refresh)</span>
+          <textarea name="exclude" rows="3"></textarea>
+        </label>
+        <button class="primary" type="submit">Save and refresh</button>
+      </form>
+      <div class="panel">
+        <h3>Source coverage</h3>
+        <ul>
+          <li><strong>Hacker News:</strong> recent indexed stories and comments via Algolia; linked item metrics via the official HN API.</li>
+          <li id="reddit-info"></li>
+          <li id="linkedin-info"></li>
+          <li><strong>Google News:</strong> searches RSS using your saved phrases. Results link to news coverage, not discussion threads.</li>
+          <li><strong>Other sites:</strong> add public URLs and record metrics manually.</li>
+        </ul>
+        <p class="muted">Refresh on demand. When LinkedIn automation is configured, refresh also runs every 30 minutes while this tab is visible. No automated posting.</p>
+      </div>
+    </section>
+    </div>
+    <p id="message" role="status" class="toast" hidden></p>
+  </main>
+</body>
+</html>
